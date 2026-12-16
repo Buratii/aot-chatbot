@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from app.features.chat.router import router as chat_router
 
 logging.basicConfig(level=logging.INFO)
+logging.getLogger("httpx2").setLevel(logging.WARNING)
 
 app = FastAPI(
   title="AOT Chatbot",
