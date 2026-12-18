@@ -4,42 +4,42 @@ from document_loader import load_documents
 from chunking import create_structured_chunks
 
 encoding = tiktoken.encoding_for_model(
-  "text-embedding-3-small"
+    "text-embedding-3-small"
 )
 
 def count_tokens(text: str) -> int:
-  return len(encoding.encode(text))
+    return len(encoding.encode(text))
 
 def token_based_chunking(text: str, chunk_size: int = 40) -> list[str]:
-  if chunk_size <= 0:
-    raise ValueError("Invalid chunk size.")
+    if chunk_size <= 0:
+        raise ValueError("Invalid chunk size.")
 
-  tokens = encoding.encode(text)
-  chunks = []
-  start = 0
+    tokens = encoding.encode(text)
+    chunks = []
+    start = 0
 
-  while start < len(tokens):
-    end = min(start + chunk_size, len(tokens))
+    while start < len(tokens):
+        end = min(start + chunk_size, len(tokens))
 
-    while end > start:
-      try:
-        chunk = encoding.decode(tokens[start:end], errors="strict")
+        while end > start:
+            try:
+                chunk = encoding.decode(tokens[start:end], errors="strict")
 
-        if count_tokens(chunk) <= chunk_size:
-          break
+                if count_tokens(chunk) <= chunk_size:
+                    break
 
-      except UnicodeDecodeError:
-        pass
+            except UnicodeDecodeError:
+                pass
 
-      end -= 1
+            end -= 1
 
-    else:
-      raise ValueError("Unable to split tokens safely.")
+        else:
+            raise ValueError("Unable to split tokens safely.")
 
-    chunks.append(chunk)
-    start = end
+        chunks.append(chunk)
+        start = end
 
-  return chunks
+    return chunks
 
 if __name__ == "__main__":
     documents = load_documents()

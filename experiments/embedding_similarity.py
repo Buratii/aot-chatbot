@@ -22,7 +22,7 @@ response = client.embeddings.create(
 )
 
 embeddings = [
-  item.embedding for item in response.data
+    item.embedding for item in response.data
 ]
 
 reference = embeddings[0]
@@ -32,10 +32,10 @@ print("Magnitude:", magnitude(reference))
 print()
 
 for text, embedding in zip(texts, embeddings, strict=True):
-  similarity = cosine_similarity(reference, embedding)
+    similarity = cosine_similarity(reference, embedding)
 
-  print(f"Similarity: {similarity:.4f}")
-  print(f"Text: {text}")
-  print()
+    print(f"Similarity: {similarity:.4f}")
+    print(f"Text: {text}")
+    print()
 
 print("Usage:", response.usage)

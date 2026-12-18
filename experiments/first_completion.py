@@ -8,9 +8,9 @@ load_dotenv()
 client = OpenAI()
 
 response = client.responses.create(
-  model=os.environ["OPENAI_MODEL"],
-  input="Quem é Eren Yeager em Attack on Titan?",
-  max_output_tokens=1000
+    model=os.environ["OPENAI_MODEL"],
+    input="Quem é Eren Yeager em Attack on Titan?",
+    max_output_tokens=1000
 )
 
 print(response.output_text)

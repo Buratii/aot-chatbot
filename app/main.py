@@ -8,8 +8,8 @@ logging.basicConfig(level=logging.INFO)
 logging.getLogger("httpx2").setLevel(logging.WARNING)
 
 app = FastAPI(
-  title="AOT Chatbot",
-  version="0.1.0",
+    title="AOT Chatbot",
+    version="0.1.0",
 )
 
 app.include_router(chat_router)

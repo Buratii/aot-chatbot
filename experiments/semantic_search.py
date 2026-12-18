@@ -42,10 +42,10 @@ def semantic_search(query: str, top_k: int = 3, score_threshold: float = 0.4):
         score = cosine_similarity(query_embedding, embedding)
 
         if score >= score_threshold:
-          results.append({
-            "document": document,
-            "score": score
-          })
+            results.append({
+                    "document": document,
+                    "score": score
+                })
 
     results.sort(key=lambda item: item["score"], reverse=True)
 
@@ -63,8 +63,8 @@ while True:
     results = semantic_search(query, top_k=3, score_threshold=0.4)
 
     if not results:
-      print("No relevant documents found.")
-      continue
+        print("No relevant documents found.")
+        continue
 
     print("\n--- Search Results ---")
 
