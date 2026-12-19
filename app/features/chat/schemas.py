@@ -1,6 +1,7 @@
 from typing import Literal
 
 from pydantic import BaseModel, Field
+from app.features.rag.schemas import RetrievedSource
 
 class ChatMessage(BaseModel):
     role: Literal["user", "assistant"]
@@ -21,3 +22,6 @@ class ChatRequest(BaseModel):
 
 class ChatResponse(BaseModel):
     message: str
+    sources: list[RetrievedSource] = Field(
+        default_factory=list
+    )
