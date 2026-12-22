@@ -1,6 +1,7 @@
 import logging
 
 from openai import AsyncOpenAI
+from langfuse import observe, get_client
 
 from app.core.config import settings
 from app.features.retrieval.service import RetrievalService
@@ -61,17 +62,31 @@ Retrieved knowledge:
 
         return response.output_text
 
+    @observe(
+        name="rag-pipeline",
+        capture_input=True,
+        capture_output=False,
+    )
     async def answer(
         self, 
         query: str,
         retrieval_query: str | None = None
     ) -> RAGResult:
+        langfuse = get_client()
+        
         resolved_query = retrieval_query or query
         
         results = await self.retrieval_service.search(resolved_query)
 
         if not results:
             logger.info("RAG fallback | reason=no_context")
+
+            langfuse.update_current_span(
+                metadata={
+                    "outcome": "no_context",
+                    "retrieved_chunks": 0,
+                },
+            )
 
             return RAGResult(
                 answer="Não encontrei informações relevantes "
@@ -106,6 +121,16 @@ Retrieved knowledge:
                 "RAG fallback | reason=invalid_citations"
             )
 
+            langfuse.update_current_span(
+                level="WARNING",
+                status_message="Invalid citations detected",
+                metadata={
+                    "outcome": "invalid_citations",
+                    "invalid_citations": validation["invalid_citations"],
+                    "retrieved_chunks": len(results),
+                },
+            )
+
             return RAGResult(
                 answer="Não foi possível validar as referências "
                        "da resposta gerada."
@@ -116,6 +141,15 @@ Retrieved knowledge:
             for source in sources
             if source.reference in validation["valid_citations"]
         ]
+
+        langfuse.update_current_span(
+            metadata={
+                "outcome": "success",
+                "retrieved_chunks": len(sources),
+                "cited_chunks": len(cited_sources),
+                "has_citations": validation["has_citations"],
+            },
+        )
 
         return RAGResult(
             answer=answer,

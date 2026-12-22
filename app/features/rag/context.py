@@ -1,6 +1,7 @@
 import json
 
 from qdrant_client import models
+from langfuse import observe
 
 from app.features.rag.schemas import RetrievedSource
 
@@ -26,6 +27,11 @@ def build_sources(
 
     return sources
 
+@observe(
+    name="context-builder",
+    capture_input=False,
+    capture_output=False,
+)
 def build_context(
     sources: list[RetrievedSource],
 ) -> str:

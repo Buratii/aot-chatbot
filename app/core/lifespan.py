@@ -1,11 +1,14 @@
+import asyncio
 import logging
 
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
-from openai import AsyncOpenAI
+from langfuse.openai import AsyncOpenAI
 from qdrant_client import AsyncQdrantClient
+from dotenv import load_dotenv
+from langfuse import get_client
 
 from app.core.config import settings
 from app.features.chat.service import ChatService
@@ -20,41 +23,50 @@ async def lifespan(
     app:FastAPI,
 ) -> AsyncGenerator[None]:
 
-    async with AsyncOpenAI(
-        api_key=settings.openai_api_key
-    ) as openai_client:
+    load_dotenv()
 
-        qdrant_client = AsyncQdrantClient(
-            url=settings.qdrant_url,
-        )
+    langfuse = get_client()
 
-        try:
-            retrieval_service = RetrievalService(
-                openai_client=openai_client,
-                qdrant_client=qdrant_client
+    try:
+        async with AsyncOpenAI(
+            api_key=settings.openai_api_key
+        ) as openai_client:
+
+            qdrant_client = AsyncQdrantClient(
+                url=settings.qdrant_url,
             )
 
-            rag_service = RAGService(
-                openai_client=openai_client,
-                retrieval_service=retrieval_service
-            )
+            try:
+            
+                retrieval_service = RetrievalService(
+                    openai_client=openai_client,
+                    qdrant_client=qdrant_client
+                )
 
-            query_rewriter = QueryRewriter(
-                openai_client=openai_client
-            )
+                rag_service = RAGService(
+                    openai_client=openai_client,
+                    retrieval_service=retrieval_service
+                )
 
-            chat_service = ChatService(
-                rag_service=rag_service,
-                query_rewriter=query_rewriter
-            )
+                query_rewriter = QueryRewriter(
+                    openai_client=openai_client
+                )
 
-            app.state.chat_service = chat_service
+                chat_service = ChatService(
+                    rag_service=rag_service,
+                    query_rewriter=query_rewriter
+                )
 
-            logger.info("Application services initialized")
+                app.state.chat_service = chat_service
 
-            yield
+                logger.info("Application services initialized")
 
-        finally:
-            await qdrant_client.close()
+                yield
+
+            finally:
+                await qdrant_client.close()
+
+    finally:
+        await asyncio.to_thread(langfuse.flush)
 
     logger.info("Application resources released")

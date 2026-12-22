@@ -17,4 +17,11 @@ class Settings(BaseSettings):
     retrieval_top_k: int = 3
     retrieval_score_threshold: float = 0.4
 
+    langfuse_public_key: str | None = None
+    langfuse_secret_key: str | None = None
+    langfuse_base_url: str = "https://cloud.langfuse.com"
+
+    langfuse_tracing_enabled: bool = False
+    langfuse_tracing_environment: str = "development"
+
 settings = Settings()

@@ -2,6 +2,7 @@ import json
 import logging
 
 from openai import AsyncOpenAI
+from langfuse import observe
 
 from app.core.config import settings
 from app.features.chat.prompts import QUERY_REWRITER_PROMPT
@@ -17,6 +18,11 @@ class QueryRewriter:
     ) -> None:
         self.openai_client = openai_client
 
+    @observe(
+    name="query-rewriter",
+    capture_input=False,
+    capture_output=True,
+    )
     async def rewrite(
         self,
         message: str,

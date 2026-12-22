@@ -18,5 +18,7 @@ async def chat(
 ) -> ChatResponse:  
     return await service.chat(
         message=request.message,
-        history=request.history
-        )
+        history=request.history,
+        session_id=request.session_id,
+        user_id=request.user_id,
+    )
